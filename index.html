@@ -6,17 +6,17 @@
   <meta name="theme-color" content="#0EA5E9">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="함께여행">
-  <meta name="description" content="승우와 함께 떠나는 여행 · 경비 자동 정산 앱">
+  <meta name="apple-mobile-web-app-title" content="승우랑 떠나는 여행">
+  <meta name="description" content="승우랑 떠나는 여행 · 경비 자동 정산 앱">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="승우와 함께 떠나는 여행">
+  <meta property="og:title" content="승우랑 떠나는 여행">
   <meta property="og:description" content="여행경비 자동 정산 · 실시간 N빵 계산기">
   <meta property="og:image" content="https://dnjfao286-design.github.io/travel-with-sw/icon-512.png">
   <meta property="og:url" content="https://dnjfao286-design.github.io/travel-with-sw/">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/png" href="./icon-192.png">
   <link rel="apple-touch-icon" href="./icon-192.png">
-  <title>승우와 함께 떠나는 여행</title>
+  <title>승우랑 떠나는 여행</title>
   <style>
     :root {
       --blue: #0284C7;
@@ -389,8 +389,8 @@
   <header class="app-bar">
     <div class="app-bar-inner">
       <div class="brand">
-        <img src="./icon-192.png" alt="승우와 함께 떠나는 여행">
-        <div class="brand-title">승우와 함께 떠나는 여행</div>
+        <img src="./icon-192.png" alt="승우랑 떠나는 여행">
+        <div class="brand-title">승우랑 떠나는 여행</div>
       </div>
       <button id="installBtn" class="btn-install" type="button">📲 앱 설치</button>
     </div>
@@ -1059,7 +1059,7 @@
       c.textAlign = 'center';
       c.font = '700 24px ' + FONT;
       c.fillStyle = '#94A3B8';
-      c.fillText('승우와 함께 떠나는 여행 · travel-with-sw', W / 2, H - 78);
+      c.fillText('승우랑 떠나는 여행 · travel-with-sw', W / 2, H - 78);
       c.textAlign = 'left';
 
       return canvas;
@@ -1088,7 +1088,7 @@
 
     /* ── 공유하기: 링크만 공유 (카카오톡 등 OS 공유 시트) ── */
     function shareLink() {
-      var title = state ? ('승우와 함께 떠나는 여행 · ' + state.tripName) : '승우와 함께 떠나는 여행';
+      var title = state ? ('승우랑 떠나는 여행 · ' + state.tripName) : '승우랑 떠나는 여행';
       if (navigator.share) {
         var p = navigator.share({ title: title, url: APP_URL });
         if (p && p.catch) p.catch(function (err) { if (err && err.name !== 'AbortError') copyLinkFallback(); });
