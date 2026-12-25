@@ -217,8 +217,17 @@
     }
     .btn-secondary:active { transform: scale(0.985); }
     .big-btn { margin-bottom: 14px; }
-    .action-grid.home-actions { margin-top: 0; }
-    .home-actions .btn-secondary, .home-actions .btn-green { padding: 16px 6px; font-size: 15px; line-height: 1.25; }
+    .home-actions { display: flex; flex-direction: column; align-items: center; margin-top: 0; }
+    .home-actions .btn-secondary { width: 100%; padding: 17px; font-size: 17px; line-height: 1.25; }
+    .btn-share-mini {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      border: 1.5px solid #A7F3D0; border-radius: 999px;
+      padding: 8px 16px; margin-top: 12px;
+      background: rgba(236, 253, 245, 0.8);
+      color: var(--green); font-size: 13px; font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-share-mini:active { transform: scale(0.96); }
     .btn-ghost {
       width: 100%; border: 0; border-radius: 14px; padding: 13px;
       background: transparent; color: #64748B; font-size: 14px; font-weight: 700; cursor: pointer;
@@ -331,6 +340,17 @@
     .danger-desc { font-size: 12px; color: #991B1B; font-weight: 600; margin: 6px 0 10px; line-height: 1.5; }
     .btn-danger { width: 100%; border: 0; border-radius: 13px; padding: 14px; background: #DC2626; color: #fff; font-size: 14.5px; font-weight: 900; cursor: pointer; }
     .admin-empty { font-size: 12.5px; color: var(--muted); font-weight: 600; padding: 8px 0; }
+    .admin-lock { text-align: center; padding: 26px 18px 22px; }
+    .admin-lock .lock-icon { font-size: 36px; line-height: 1; margin-bottom: 8px; }
+    .admin-lock .sec-title { font-size: 17px; }
+    .admin-lock .sec-desc { margin-top: 6px; }
+    .admin-lock .field-label { text-align: left; }
+    .admin-lock .btn-primary { margin-top: 14px; padding: 14px; font-size: 15.5px; border-radius: 13px; }
+    .lock-error {
+      margin-top: 10px; background: var(--rose-bg); border: 1.5px solid var(--rose-line);
+      color: var(--rose); border-radius: 11px; padding: 10px 12px;
+      font-size: 12.5px; font-weight: 800; text-align: left;
+    }
     .sec-desc { font-size: 12px; color: #64748B; font-weight: 600; line-height: 1.5; margin: 4px 0 2px; }
     .sec-desc b { color: var(--blue-deep); }
     .trip-switch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
@@ -425,9 +445,9 @@
         <button id="saveBtn" class="btn-primary" type="button">저장</button>
       </div>
 
-      <div class="action-grid home-actions">
+      <div class="home-actions">
         <button id="openSummaryBtn" class="btn-secondary" type="button">📊 실시간 정산 현황</button>
-        <button id="homeShareBtn" class="btn-green" type="button">📤 공유하기</button>
+        <button id="homeShareBtn" class="btn-share-mini" type="button">📤 공유하기</button>
       </div>
     </section>
 
@@ -479,62 +499,68 @@
         <button id="closeAdminBtn" class="icon-btn" type="button" aria-label="닫기">✕</button>
       </div>
       <div class="sheet-body">
-        <div class="admin-section">
-          <h3 class="sec-title">🔄 다른 여행으로 바꾸기</h3>
-          <p class="sec-desc">여행을 누르면 바로 그 여행으로 전환돼요. (비밀번호 없이 전환 가능)</p>
-          <div id="tripSwitchGrid" class="trip-switch-grid"></div>
-        </div>
-
-        <div class="admin-section">
-          <h3 class="sec-title">➕ 신규 여행 추가</h3>
-          <p class="sec-desc">새 여행을 만들면 바로 그 여행으로 넘어가요. <b>관리자 비밀번호</b>가 필요해요.</p>
-          <label class="field-label" for="newTripTitle">여행 제목</label>
-          <input id="newTripTitle" class="input" type="text" maxlength="40" placeholder="예: 속초여행">
-          <label class="field-label" for="newTripMembers">참가자 <span class="hint">쉼표(,)로 구분</span></label>
-          <input id="newTripMembers" class="input" type="text" placeholder="예: 승우, 준수, 범우">
-          <div id="newTripPwWrap">
-            <label class="field-label" for="newTripPw">관리자 비밀번호</label>
-            <input id="newTripPw" class="input" type="password" placeholder="관리자 비밀번호 입력" autocomplete="off">
-          </div>
-          <button id="addTripBtn" class="btn-primary" type="button">새 여행 추가</button>
-        </div>
-
-        <div id="adminAuth" class="admin-section">
-          <h3 class="sec-title">🔐 관리자 설정</h3>
-          <p class="sec-desc">여행 제목·참가자 변경, 선정산 등록, 지출 삭제, 전체 초기화에 필요해요.</p>
+        <!-- 잠금 화면: ⚙️를 누르면 먼저 비밀번호 확인 -->
+        <div id="adminLock" class="admin-section admin-lock">
+          <div class="lock-icon">🔐</div>
+          <h3 class="sec-title">비밀번호를 입력해 주세요</h3>
+          <p class="sec-desc">확인되면 이 창을 닫기 전까지 다시 묻지 않아요.</p>
           <label class="field-label" for="adminPwInput">관리자 비밀번호</label>
-          <input id="adminPwInput" class="input" type="password" placeholder="비밀번호 입력" autocomplete="current-password">
-          <button id="adminAuthBtn" class="btn-primary" type="button">인증하기</button>
+          <input id="adminPwInput" class="input" type="password" inputmode="numeric" placeholder="비밀번호 입력" autocomplete="current-password">
+          <div id="adminLockError" class="lock-error" role="alert" hidden></div>
+          <button id="adminAuthBtn" class="btn-primary" type="button">확인</button>
         </div>
 
-        <div id="adminContent" hidden>
+        <div id="adminPanels" hidden>
           <div class="admin-section">
-            <h3 class="sec-title">✏️ 여행 정보 변경</h3>
-            <label class="field-label" for="editTitleInput">여행 제목</label>
-            <input id="editTitleInput" class="input" type="text" maxlength="40">
-            <label class="field-label" for="editMembersInput">참가자 <span class="hint">쉼표(,)로 구분</span></label>
-            <input id="editMembersInput" class="input" type="text" placeholder="예: 승우, 준수, 범우">
-            <button id="updateSettingsBtn" class="btn-primary" type="button">여행 정보 저장</button>
+            <h3 class="sec-title">🔄 다른 여행으로 바꾸기</h3>
+            <p class="sec-desc">여행을 누르면 바로 그 여행으로 전환돼요.</p>
+            <div id="tripSwitchGrid" class="trip-switch-grid"></div>
           </div>
 
           <div class="admin-section">
-            <h3 class="sec-title">💰 선정산 등록</h3>
-            <label class="field-label" for="prepaidAmountInput">선정산 금액</label>
-            <input id="prepaidAmountInput" class="input" type="text" inputmode="numeric" placeholder="0">
-            <div class="field-label">선정산 주체</div>
-            <div id="prepaidGrid" class="target-grid"></div>
-            <button id="prepaidSaveBtn" class="btn-primary" type="button">선정산 저장</button>
+            <h3 class="sec-title">➕ 신규 여행 추가</h3>
+            <p class="sec-desc">새 여행을 만들면 바로 그 여행으로 넘어가요.</p>
+            <label class="field-label" for="newTripTitle">여행 제목</label>
+            <input id="newTripTitle" class="input" type="text" maxlength="40" placeholder="예: 속초여행">
+            <label class="field-label" for="newTripMembers">참가자 <span class="hint">쉼표(,)로 구분</span></label>
+            <input id="newTripMembers" class="input" type="text" placeholder="예: 승우, 준수, 범우">
+            <button id="addTripBtn" class="btn-primary" type="button">새 여행 추가</button>
           </div>
 
-          <div class="admin-section">
-            <h3 class="sec-title">🗑️ 지출 항목 삭제</h3>
-            <div id="adminExpenseList" class="admin-exp-list"></div>
-          </div>
+          <div id="adminContent">
+            <div class="admin-section">
+              <h3 class="sec-title">🔐 관리자 설정</h3>
+              <p class="sec-desc">여행 제목·참가자 변경, 선정산 등록, 지출 삭제, 전체 초기화를 바로 할 수 있어요.</p>
+            </div>
 
-          <div class="admin-section danger">
-            <h3 class="sec-title">⚠️ 위험 구역</h3>
-            <p class="danger-desc">이 여행의 지출 내역을 모두 지워요. 되돌릴 수 없어요.</p>
-            <button id="resetTripBtn" class="btn-danger" type="button">이 여행 지출 전체 삭제</button>
+            <div class="admin-section">
+              <h3 class="sec-title">✏️ 여행 정보 변경</h3>
+              <label class="field-label" for="editTitleInput">여행 제목</label>
+              <input id="editTitleInput" class="input" type="text" maxlength="40">
+              <label class="field-label" for="editMembersInput">참가자 <span class="hint">쉼표(,)로 구분</span></label>
+              <input id="editMembersInput" class="input" type="text" placeholder="예: 승우, 준수, 범우">
+              <button id="updateSettingsBtn" class="btn-primary" type="button">여행 정보 저장</button>
+            </div>
+
+            <div class="admin-section">
+              <h3 class="sec-title">💰 선정산 등록</h3>
+              <label class="field-label" for="prepaidAmountInput">선정산 금액</label>
+              <input id="prepaidAmountInput" class="input" type="text" inputmode="numeric" placeholder="0">
+              <div class="field-label">선정산 주체</div>
+              <div id="prepaidGrid" class="target-grid"></div>
+              <button id="prepaidSaveBtn" class="btn-primary" type="button">선정산 저장</button>
+            </div>
+
+            <div class="admin-section">
+              <h3 class="sec-title">🗑️ 지출 항목 삭제</h3>
+              <div id="adminExpenseList" class="admin-exp-list"></div>
+            </div>
+
+            <div class="admin-section danger">
+              <h3 class="sec-title">⚠️ 위험 구역</h3>
+              <p class="danger-desc">이 여행의 지출 내역을 모두 지워요. 되돌릴 수 없어요.</p>
+              <button id="resetTripBtn" class="btn-danger" type="button">이 여행 지출 전체 삭제</button>
+            </div>
           </div>
         </div>
       </div>
@@ -729,7 +755,12 @@
     function renderAdmin() {
       if (!state) return;
 
-      // 다른 여행으로 바꾸기 (최근 여행이 위로 · 비번 없이 바로 전환)
+      // 잠금 화면 ↔ 설정 패널
+      $('adminLock').hidden = adminUnlocked;
+      $('adminPanels').hidden = !adminUnlocked;
+      if (!adminUnlocked) return;
+
+      // 다른 여행으로 바꾸기 (최근 여행이 위로 · 인증 후 바로 전환)
       var grid = $('tripSwitchGrid');
       var trips = (state.tripList || []).slice().reverse();
       var h = '';
@@ -738,12 +769,6 @@
         h += '<button type="button" class="trip-switch-btn' + (cur ? ' current' : '') + '" data-trip="' + esc(t) + '"' + (cur ? ' aria-current="true"' : '') + '>' + (cur ? '✓ ' : '') + esc(t) + '</button>';
       });
       grid.innerHTML = h || '<div class="admin-empty">등록된 여행이 없어요.</div>';
-
-      // 인증 전/후 구역 표시
-      $('newTripPwWrap').hidden = adminUnlocked;
-      $('adminAuth').hidden = adminUnlocked;
-      $('adminContent').hidden = !adminUnlocked;
-      if (!adminUnlocked) return;
 
       $('editTitleInput').value = state.tripName;
       $('editMembersInput').value = state.members.join(', ');
@@ -1081,19 +1106,36 @@
     }
 
     /* ── 관리자 기능 ── */
+    function hideLockError() {
+      var e = $('adminLockError');
+      e.hidden = true; e.textContent = '';
+    }
+    function showLockError(msg) {
+      var e = $('adminLockError');
+      e.textContent = msg; e.hidden = false;
+    }
+    function lockAdmin() {
+      adminUnlocked = false;
+      adminPw = '';
+      $('adminPwInput').value = '';
+      hideLockError();
+      selectedPrepaidMember = '';
+    }
     function openAdmin() {
       if (adminOpen) return;
       adminOpen = true;
+      lockAdmin();
       $('adminOverlay').hidden = false;
       document.body.classList.add('locked');
       history.pushState({ view: view, admin: true }, '');
       renderAdmin();
-      if (!adminUnlocked) $('adminPwInput').value = '';
     }
     function closeAdminFromPop() {
       adminOpen = false;
       $('adminOverlay').hidden = true;
       document.body.classList.remove('locked');
+      lockAdmin();
+      if (state) renderAdmin();
     }
     function requestCloseAdmin() {
       if (!adminOpen) return;
@@ -1101,23 +1143,25 @@
     }
 
     function authAdmin() {
-      var pw = $('adminPwInput').value;
-      if (!pw) { toast('비밀번호를 입력해 주세요.'); return; }
+      var pw = $('adminPwInput').value.trim();
+      if (!pw) { showLockError('비밀번호를 입력해 주세요.'); $('adminPwInput').focus(); return; }
+      hideLockError();
       var btn = $('adminAuthBtn');
       btn.disabled = true; btn.textContent = '확인 중…';
       api({ action: 'checkAdmin', pw: pw }).then(function (res) {
-        btn.disabled = false; btn.textContent = '인증하기';
+        btn.disabled = false; btn.textContent = '확인';
         if (res && res.ok) {
           adminPw = pw;
           adminUnlocked = true;
+          $('adminPwInput').value = '';
           renderAdmin();
         } else {
-          toast('❌ 비밀번호가 일치하지 않아요.');
+          showLockError('❌ 비밀번호가 일치하지 않아요. 다시 입력해 주세요.');
           $('adminPwInput').select();
         }
       }).catch(function (e) {
-        btn.disabled = false; btn.textContent = '인증하기';
-        toast('오류: ' + e.message);
+        btn.disabled = false; btn.textContent = '확인';
+        showLockError('확인하지 못했어요: ' + e.message);
       });
     }
 
@@ -1193,27 +1237,22 @@
       var members = $('newTripMembers').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
       if (!title) { toast('새 여행 이름을 입력해 주세요.'); $('newTripTitle').focus(); return; }
       if (!members.length) { toast('참가자를 한 명 이상 입력해 주세요.'); $('newTripMembers').focus(); return; }
-      var pw = adminUnlocked ? adminPw : $('newTripPw').value;
-      if (!pw) { toast('관리자 비밀번호를 입력해 주세요.'); $('newTripPw').focus(); return; }
+      if (!adminUnlocked || !adminPw) { toast('다시 인증해 주세요.'); return; }
       var btn = $('addTripBtn');
       btn.disabled = true;
-      api({ action: 'addTrip', pw: pw, title: title, members: members })
+      api({ action: 'addTrip', pw: adminPw, title: title, members: members })
         .then(function (res) {
           btn.disabled = false;
           if (res && res.ok) {
-            adminPw = pw;
-            adminUnlocked = true;
             applyState(res.state);
             writeCache(res.state);
             $('newTripTitle').value = '';
             $('newTripMembers').value = '';
-            $('newTripPw').value = '';
             renderAdmin();
             toast(res.message || '✅ 새 여행을 등록했어요.');
             requestCloseAdmin();
           } else if (res && res.reason === 'WRONG_PW') {
             toast('❌ 관리자 비밀번호가 일치하지 않아요.');
-            if (!adminUnlocked) { $('newTripPw').select(); }
           } else {
             toast((res && res.message) || '등록하지 못했어요.');
           }
@@ -1330,7 +1369,7 @@
       $('closeAdminBtn').addEventListener('click', requestCloseAdmin);
       $('adminAuthBtn').addEventListener('click', authAdmin);
       $('adminPwInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') authAdmin(); });
-      $('newTripPw').addEventListener('keydown', function (e) { if (e.key === 'Enter') addTrip(); });
+      $('adminPwInput').addEventListener('input', function () { if (!$('adminLockError').hidden) hideLockError(); });
       $('tripSwitchGrid').addEventListener('click', function (ev) {
         var b = ev.target.closest('[data-trip]');
         if (!b) return;
