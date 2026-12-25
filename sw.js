@@ -1,5 +1,5 @@
-/* 승우와 함께 떠나는 여행 PWA 서비스 워커 v2 */
-var CACHE_NAME = 'travel-with-sw-v2';
+/* 승우와 함께 떠나는 여행 PWA 서비스 워커 v3 */
+var CACHE_NAME = 'travel-with-sw-v3';
 var PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (event) {
