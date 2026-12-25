@@ -1,5 +1,5 @@
-/* 승우와 함께 떠나는 여행 PWA 서비스 워커 */
-var CACHE_NAME = 'travel-with-sw-v1';
+/* 승우와 함께 떠나는 여행 PWA 서비스 워커 v2 */
+var CACHE_NAME = 'travel-with-sw-v2';
 var PRECACHE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (event) {
@@ -35,7 +35,7 @@ self.addEventListener('fetch', function (event) {
       }
       return res;
     }).catch(function () {
-      return caches.match(req).then(function (hit) {
+      return caches.match(req, { ignoreSearch: true }).then(function (hit) {
         if (hit) return hit;
         if (req.mode === 'navigate') return caches.match('./index.html');
         return Response.error();
