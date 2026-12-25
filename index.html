@@ -56,14 +56,21 @@
       top: 0; left: 0; right: 0;
       z-index: 40;
       height: calc(58px + env(safe-area-inset-top));
-      padding: env(safe-area-inset-top) 14px 0;
+      padding: env(safe-area-inset-top) 0 0;
+      background: linear-gradient(135deg, var(--blue), var(--sky));
+      color: #fff;
+      box-shadow: 0 4px 18px rgba(2, 132, 199, 0.28);
+    }
+    .app-bar-inner {
+      height: 58px;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 0 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: linear-gradient(135deg, var(--blue), var(--sky));
-      color: #fff;
-      box-shadow: 0 4px 18px rgba(2, 132, 199, 0.28);
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand img {
@@ -348,11 +355,13 @@
 </head>
 <body>
   <header class="app-bar">
-    <div class="brand">
-      <img src="./icon-192.png" alt="승우와 함께 떠나는 여행">
-      <div class="brand-title">승우와 함께 떠나는 여행</div>
+    <div class="app-bar-inner">
+      <div class="brand">
+        <img src="./icon-192.png" alt="승우와 함께 떠나는 여행">
+        <div class="brand-title">승우와 함께 떠나는 여행</div>
+      </div>
+      <button id="installBtn" class="btn-install" type="button">📲 앱 설치</button>
     </div>
-    <button id="installBtn" class="btn-install" type="button">📲 앱 설치</button>
   </header>
 
   <main class="wrap">
