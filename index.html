@@ -571,6 +571,9 @@
 
   <script>
     var API_URL = 'https://script.google.com/macros/s/AKfycbx068599gt0CsDWNr94g01IsAfs4URXkKwgbQyQhdLitY_tIGOjJfDP75c272fLQtEzCg/exec';
+    var EDGE_URL = 'https://hmyukcqlynanbbzjtxbf.supabase.co/functions/v1/personal-api';
+    var EDGE_APP = 'travel';
+    var EDGE_TIMEOUT_MS = 6000;
     var APP_URL = 'https://dnjfao286-design.github.io/travel-with-sw/';
     var CACHE_KEY = 'travelSwStateV2';
 
@@ -604,21 +607,47 @@
     }
 
     /* ── API ── */
-    function api(payload) {
-      return fetch(API_URL, {
+    function postJson(url, payload, timeoutMs) {
+      var opts = {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload),
         redirect: 'follow'
-      }).then(function (res) {
+      };
+      var timer = null;
+      if (timeoutMs && typeof AbortController !== 'undefined') {
+        var ctrl = new AbortController();
+        opts.signal = ctrl.signal;
+        timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs);
+      }
+      function clearTimer() { if (timer) { clearTimeout(timer); timer = null; } }
+      return fetch(url, opts).then(function (res) {
+        clearTimer();
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.text();
-      }).then(function (text) {
+      }, function (err) { clearTimer(); throw err; }).then(function (text) {
         try { return JSON.parse(text); }
         catch (e) { throw new Error('응답을 해석할 수 없어요'); }
       });
     }
-
+    /* 수파베이스 personal-api(서울 DB) 우선  실패(네트워크·5xx·시트 응답오류)하면 기존 Apps Script 로 자동 폴백 */
+    function edgeApi(payload) {
+      var body = {};
+      for (var k in payload) if (Object.prototype.hasOwnProperty.call(payload, k)) body[k] = payload[k];
+      body.app = EDGE_APP;
+      return postJson(EDGE_URL, body, EDGE_TIMEOUT_MS).then(function (r) {
+        if (r && r.ok === false && (r.reason === 'GAS_TIMEOUT' || r.reason === 'GAS_BAD_RESPONSE' || r.reason === 'EDGE_ERROR')) throw new Error(r.message || 'edge 오류');
+        return r;
+      });
+    }
+    function gasApi(payload) {
+      return postJson(API_URL, payload, 0);
+    }
+    function api(payload, opts) {
+      opts = opts || {};
+      if (opts.gasOnly) return gasApi(payload);
+      return edgeApi(payload).catch(function (e) { return gasApi(payload); });
+    }
     /* ── 캐시 ── */
     function writeCache(st) {
       try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), state: st })); } catch (e) {}
